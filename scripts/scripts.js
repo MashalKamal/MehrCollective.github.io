@@ -15,9 +15,11 @@ function updateCartCount() {
 
     if (!count) return;
 
-    var totalItems = cart.reduce(function (sum, item) {
-        return sum + item.quantity;
-    }, 0);
+    var totalItems = 0;
+
+    for (var i = 0; i < cart.length; i++) {
+        totalItems += cart[i].quantity;
+    }
 
     count.innerText = totalItems;
 }
@@ -38,22 +40,19 @@ function showMessage(text) {
 }
 
 // ==========================
-// FIND EXISTING ITEM (SAFE VERSION)
+// FIND ITEM (SAFE)
 // ==========================
 function findItem(name, size) {
-    var i;
-
-    for (i = 0; i < cart.length; i++) {
+    for (var i = 0; i < cart.length; i++) {
         if (cart[i].name === name && cart[i].size === size) {
             return cart[i];
         }
     }
-
     return null;
 }
 
 // ==========================
-// ADD TO CART
+// ADD TO CART (WITH SIZE)
 // ==========================
 function addToCart(name, price, image, id) {
 
@@ -90,26 +89,23 @@ function showCart() {
     var output = "";
     var total = 0;
 
-    var i;
+    for (var i = 0; i < cart.length; i++) {
 
-    for (i = 0; i < cart.length; i++) {
-
-        output =
-            output +
+        output +=
             '<div class="cart-item">' +
                 '<div class="cart-row">' +
-                    '<img src="' + cart[i].image + '" alt="' + cart[i].name + '" onclick="openImage(\'' + cart[i].image + '\')">' +
+                    '<img src="' + cart[i].image + '" alt="' + cart[i].name + '">' +
                     '<div class="cart-info">' +
                         '<h3>' + cart[i].name + '</h3>' +
                         '<p>Size: ' + cart[i].size + '</p>' +
-                        '<p>$' + cart[i].price + '</p>' +
+                        '<p>Price: $' + cart[i].price + '</p>' +
                         '<p>Qty: ' + cart[i].quantity + '</p>' +
                         '<p>Total: $' + (cart[i].price * cart[i].quantity) + '</p>' +
                     '</div>' +
                 '</div>' +
             '</div>';
 
-        total = total + (cart[i].price * cart[i].quantity);
+        total += cart[i].price * cart[i].quantity;
     }
 
     container.innerHTML = output || "<p>No items in cart</p>";
@@ -139,11 +135,6 @@ function payNow() {
         return;
     }
 
-    var total = cart.reduce(function (sum, item) {
-        return sum + item.price * item.quantity;
-    }, 0);
-
-    localStorage.setItem("checkoutTotal", total);
     window.location.href = "checkout.html";
 }
 
